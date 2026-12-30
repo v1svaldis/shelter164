@@ -13,3 +13,7 @@ data/
 *.apk
 *.log
 *.dump
+.env.vps*
+backups/
+*.tar.gz
+*.tar

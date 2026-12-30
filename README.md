@@ -49,6 +49,8 @@
 <a id="start"></a>
 ## 🚀 Запуск через Docker Compose
 
+**[Установка на VPS с Debian или Ubuntu](docs/VPS.md)** · HTTPS через Caddy или действующий прокси, резервные копии и обновления. Команды ниже предназначены для локальной сети.
+
 Нужны Git, Docker и Compose v2. На Windows команды выполняются в PowerShell.
 
 ```sh

@@ -1,6 +1,7 @@
 package main
 
 import (
+ "context"
  "crypto/rand"
  "crypto/sha256"
  "encoding/hex"
@@ -124,6 +125,14 @@ func tick(now int64){
  if now%3600==0{db.Exec("DELETE FROM sessions WHERE expires<$1",now);db.Exec("DELETE FROM rooms WHERE updated < $1",now-86400*7)}
 }
 func main(){
+ if len(os.Args)==2 && os.Args[1]=="healthcheck" {
+  c:=http.Client{Timeout:3*time.Second}
+  res,err:=c.Get("http://127.0.0.1:8164/healthz")
+  if err!=nil{os.Exit(1)}
+  res.Body.Close()
+  if res.StatusCode!=http.StatusNoContent{os.Exit(1)}
+  return
+ }
  vm:=goja.New()
  if _,err:=vm.RunString("const packs="+packData+";"+rules);err!=nil{log.Fatal(err)}
  if err:=vm.ExportTo(vm.Get("run"),&run);err!=nil{log.Fatal(err)}
@@ -154,6 +163,13 @@ func main(){
  http.HandleFunc("/avatar/",avatarFile)
  http.HandleFunc("/ai",aiControl)
  http.HandleFunc("/account",account)
+ http.HandleFunc("/healthz",func(w http.ResponseWriter,r *http.Request){
+  ctx,cancel:=context.WithTimeout(r.Context(),2*time.Second)
+  defer cancel()
+  w.Header().Set("Cache-Control","no-store")
+  if db.PingContext(ctx)!=nil{w.WriteHeader(http.StatusServiceUnavailable);return}
+  w.WriteHeader(http.StatusNoContent)
+ })
  http.HandleFunc("/ws",socket)
  log.Fatal((&http.Server{Addr:":8164",ReadHeaderTimeout:5*time.Second}).ListenAndServe())
 }

@@ -1,0 +1,72 @@
+﻿name: shelter164
+x-logs: &logs
+  driver: json-file
+  options:
+    max-size: "5m"
+    max-file: "2"
+
+services:
+  shelter:
+    image: shelter164:local
+    build: .
+    ports:
+      - "127.0.0.1:${S164_PORT:-8164}:8164"
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.50
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ADMIN_KEY: ${S164_ADMIN_KEY:-}
+      DATABASE_URL: postgres://shelter:${S164_DB_PASSWORD:?Run bash vps.sh install}@db/shelter?sslmode=disable
+    healthcheck:
+      test: ["CMD", "/app", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    logging: *logs
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    mem_limit: 224m
+    cpus: 0.30
+    command: ["postgres","-c","shared_buffers=32MB","-c","work_mem=1MB","-c","maintenance_work_mem=12MB","-c","max_connections=12","-c","autovacuum_max_workers=1","-c","jit=off"]
+    environment:
+      POSTGRES_USER: shelter
+      POSTGRES_PASSWORD: ${S164_DB_PASSWORD:?Database password required}
+    volumes: ["pg:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U shelter -d shelter"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    logging: *logs
+  caddy:
+    profiles: [https]
+    image: caddy:2-alpine
+    restart: unless-stopped
+    mem_limit: 96m
+    cpus: 0.15
+    depends_on:
+      shelter:
+        condition: service_healthy
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${S164_DOMAIN:-localhost}
+      GOMEMLIMIT: 56MiB
+      GOMAXPROCS: "1"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - config:/config
+    logging: *logs
+
+volumes:
+  pg:
+  certificates:
+  config:
