@@ -1,0 +1,28 @@
+services:
+  shelter:
+    ports: !reset []
+  edge:
+    image: nginx:alpine
+    restart: unless-stopped
+    mem_limit: 48m
+    cpus: 0.1
+    depends_on:
+      shelter:
+        condition: service_healthy
+    ports:
+      - "${S164_TLS_PORT:?TLS port required}:8443"
+    environment:
+      S164_DOMAIN: ${S164_DOMAIN:?Domain required}
+      S164_TLS_PORT: ${S164_TLS_PORT}
+      NGINX_ENVSUBST_FILTER: "^S164_"
+    volumes:
+      - ./deploy/shared.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - /etc/shelter164/tls:/etc/shelter164/tls:ro
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 4s
+      start_period: 5s
+    logging:
+      driver: json-file
+      options: {max-size: "3m", max-file: "2"}
