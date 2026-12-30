@@ -1,4 +1,4 @@
-﻿name: shelter164
+name: shelter164
 x-logs: &logs
   driver: json-file
   options:

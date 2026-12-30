@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env bash
+#!/usr/bin/env bash
 # Optional bootstrap for a fresh Debian/Ubuntu host only.
 set -Eeuo pipefail
 [[ $EUID == 0 ]] || { echo "Запустите от root"; exit 1; }
