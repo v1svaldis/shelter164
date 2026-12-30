@@ -15,7 +15,7 @@ server {
         set $backend shelter:8164;
         proxy_pass http://$backend;
         proxy_http_version 1.1;
-        proxy_set_header Host ${S164_DOMAIN}:${S164_TLS_PORT};
+        proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-Proto https;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection $connection_upgrade;
