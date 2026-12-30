@@ -1,0 +1,80 @@
+html,body{background:#080f1c;color:#f1f6ff}
+:root{--gold:#70b7ff;--line:#263954;--mint:#94cfff;--bg:#080f1c}
+body{background:radial-gradient(ellipse at 50% 30%,#102647,transparent 65%)}
+header{height:80px;margin:0 auto 15px}
+.brand img{height:43px;width:43px;border-radius:12px}
+button,input,select,.console textarea{background:#101d31;border-color:#2a405e;color:#edf5ff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #70b7ff;outline-offset:2px}
+.primary,.primary:hover:enabled{background:#80bfff;color:#041329}
+.primary:hover:enabled{background:#abd6ff}
+.selected,.faces .selected,.packGrid .chosen,nav .selected{background:#15375d;border-color:#6ab7ff;color:#b9ddff}
+nav{background:#081528}
+.panel{background:#0e1929}
+p{color:#bbcadc}
+.home164{text-align:center;overflow:hidden;padding:clamp(20px,5vh,66px) 0 36px}
+.signal,.guide small{font:600 12px Consolas,monospace;letter-spacing:.15em;color:#93caff}
+.home164 h1{font-size:clamp(50px,7vw,100px);line-height:.98;font-weight:850;margin:22px 0}
+.home164 h1 span{color:#81bdff}
+.home164 p{margin:0 auto;max-width:530px;font-size:18px;text-wrap:balance}
+.actions{display:flex;justify-content:center;gap:12px;margin:26px auto 0}
+.actions button{width:auto;padding:14px 28px;border-radius:30px}
+.fan{display:flex;justify-content:center;gap:1.2%;margin:48px auto 75px;width:97%}
+.fan>div{flex:0 0 12.7%;position:relative;overflow:hidden;aspect-ratio:.69;border-radius:16px;transform:translateY(var(--rise)) rotate(var(--tilt));border:1px solid #557295;box-shadow:0 15px 20px #0005;transition:transform .35s}
+.fan .scene{height:100%;width:145%;margin-left:-22%;border-radius:0}
+.fan b{position:absolute;inset:auto 0 0;padding:52px 0 14px;background:linear-gradient(transparent,#051024);font-size:clamp(11px,1.1vw,17px)}
+.fan>div:hover{transform:translateY(-8px);z-index:2}
+@media(prefers-reduced-motion:no-preference){.fan,.home164 h1{animation:appear .65s ease-out both}@keyframes appear{from{transform:translateY(17px);opacity:0}}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.guide,.builder{max-width:980px;margin:30px auto 80px}
+.guide{max-width:840px}.guide h1{font-size:clamp(36px,6vw,66px)}.guide p{max-width:none}.guide li{padding:7px;line-height:1.65}
+.guide ol{padding-left:22px}.modes,.filters,.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:12px;margin:22px 0}
+.modes article,.meters span{padding:18px;background:#10213a;border-radius:15px;border:1px solid #294667}
+.modes h3,.meters b{color:#9bcfff}
+.meters b{display:block;font-size:22px}
+.builder form{grid-template-columns:minmax(0,1fr);padding:24px}
+.builder .tiles{margin:0}
+.packGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:10px}
+.packGrid button{min-width:0;display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:5px;padding:8px;border-radius:13px;border-width:2px}
+.packGrid .scene{order:-1;max-width:none;border-radius:8px}
+.packGrid b{font-size:16px}
+.packGrid small{font-size:11px;flex:1}
+.packGrid .pack span:last-child{padding:6px;font-size:13px}
+.packGrid .chosen span:last-child{background:#88c4ff}
+.record{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.console section form{padding:15px 0}
+.console textarea{min-width:0;width:100%}
+.filters select{width:100%;min-width:0}
+.filters label,.console .row input{min-width:0}
+.console button{font-size:14px}
+@media(max-width:699px){
+header{height:auto;min-height:60px;margin-bottom:8px}.brand img{display:block;width:32px;height:32px}.brand{font-size:14px}
+.user button{padding:5px 8px;min-height:44px;font-size:13px}
+.home164{padding-top:36px}.home164 h1{font-size:clamp(42px,11vw,62px)}
+.home164 p{font-size:16px}.actions{gap:7px}.actions button{font-size:14px;padding:10px 13px}
+.fan{gap:3%;margin-top:42px;width:100%}.fan>div{flex-basis:28%;border-radius:12px}
+.fan b{font-size:11px}.signal{font-size:10px}
+.builder form{padding:12px}.packGrid{grid-template-columns:1fr 1fr}
+.packGrid button{padding:6px}.packGrid b{font-size:14px}
+.record{grid-template-columns:1fr auto}.record small,.record span:nth-child(2){grid-row:2}.record button{grid-area:1/2/3/3}
+.console nav{display:grid;grid-template-columns:1fr 1fr}.console .panel{min-width:0}
+.console .row{flex-wrap:wrap}.console h2{font-size:22px}.console .row .primary{width:auto}
+}
+@media(max-width:445px){header{justify-content:center}.user{justify-content:center;width:100%}.brand{font-size:17px}.user button{padding:5px 13px}.home164{padding-top:20px}}
+
+.home164 h1{letter-spacing:-.033em;font-weight:760;line-height:1.04}
+@media(max-width:699px){.home164{padding-top:clamp(16px,5vh,48px)}.home164 p{max-width:92%}.fan>div{flex-basis:30%}.actions{flex-wrap:wrap}.actions button{padding:10px 12px}.home164 h1{font-size:clamp(36px,10.6vw,58px)}}
+.signal{font:500 15px system-ui;letter-spacing:0;color:#a6beda}
+.home164 .actions button{flex:none;transition:background-color .15s}
+.home164 .fan{width:91%}
+.rooms .roomTools{display:grid;grid-template-columns:2fr 1fr auto;gap:10px;margin-bottom:24px}
+.controlRoom{padding:0 0 16px;margin-bottom:16px;border:none}
+.roomTitle,.member,.userActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.roomTitle{padding:10px;background:#172b44;border-radius:8px}
+.roomTitle code{padding:7px 10px;border:1px solid #6797ca;border-radius:4px;color:#c1ddff;font:700 16px monospace}
+.member{padding:10px;border-bottom:1px solid #243952;justify-content:space-between;overflow-wrap:anywhere}
+.roomTitle button{margin-left:auto}
+.danger{color:#ffaaa7;background:transparent;border-color:#723f4c}
+.decision{background:#101d31;color:#f5f8ff;padding:24px;border:1px solid #436488;border-radius:16px;width:min(420px,94%);overflow-wrap:anywhere}
+.decision::backdrop{background:#030913cd}
+.decision .primary{width:auto;min-height:46px}.decision p{margin:12px 0 22px}
+@media(max-width:699px){.home164 .fan{gap:4%}.fan>div:nth-child(-n+2),.fan>div:nth-last-child(-n+2){display:none}.fan>div{flex-basis:29%}.rooms .roomTools{grid-template-columns:1fr auto}.roomTools input{grid-column:1/-1}.roomTitle,.member{gap:7px}.userActions{grid-column:1/-1}.console .record{grid-template-columns:minmax(0,1fr)}.console .record .userActions button{grid-area:auto}.decision{padding:18px}}

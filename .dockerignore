@@ -1,0 +1,15 @@
+*
+!go.mod
+!main.go
+!main_test.go
+!engine.js
+!web/
+!web/**
+
+!accounts.go
+
+!packs.json
+
+!ai.go
+
+!management.go

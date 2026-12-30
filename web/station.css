@@ -1,0 +1,29 @@
+.scene{display:block;background-image:url(/scenes.webp);background-size:400% 400%;aspect-ratio:1;border-radius:14px;width:100%}
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;scrollbar-color:#496663 transparent;min-width:0}
+.rail button{flex:0 0 min(82%,240px);scroll-snap-align:start;display:grid;gap:10px;text-align:left;background:#151c1f;border-radius:16px;padding:12px}
+.rail .chosen{border:2px solid var(--gold);background:#243734}
+.pack b{font-size:20px}.pack span:last-child{text-align:center;background:#334246;padding:9px;border-radius:9px}
+.chosen span:last-child{background:var(--gold);color:#082925}
+.pack .scene{max-width:205px;margin:auto}.landing form,.story>div,.console form{min-width:0;grid-template-columns:minmax(0,1fr)}
+.story{display:grid;grid-template-columns:minmax(250px,38%) 1fr;gap:30px;align-items:center;margin-top:18px;padding:26px}
+.story h2{line-height:1.12;margin:14px 0}.story p{max-width:unset}.storyText{white-space:pre-line}
+.facts{display:flex;gap:12px;margin:20px 0}.facts>div{background:#101719;padding:15px;flex:auto;border-radius:12px;color:#90b3b0}.facts b{display:block;color:white}
+.grid.lounge{grid-template-columns:1.5fr 1fr}.lounge aside{order:2}.lounge .team{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lounge .team>.row,.lounge .team>.primary,.lounge .team>details{grid-column:1/-1}
+.lounge .player,.vacant{background:#11191b;padding:14px;border:1px solid #354245;border-radius:12px;min-width:0}
+.vacant{color:#93a3a6;display:flex;align-items:center;min-height:62px;border-style:dashed}
+.lounge .team>.primary{grid-row:2}.lounge .player .row{flex-wrap:wrap}
+.controls.brief nav{display:none}
+.console{max-width:1040px;margin:28px auto}.console nav{margin:18px 0}.console section{padding:10px}.console form{max-width:680px}.console textarea{padding:12px;font:inherit;border:1px solid var(--line);border-radius:8px;resize:vertical;background:#10181a;color:white}
+.deck,.playing .deck{grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:16px}
+.paper,.paper:hover:enabled,.paper:disabled{background:linear-gradient(140deg,#293137,#171c21);color:#fafafa;position:relative;overflow:hidden;padding:15px;border:1px solid #455059;min-height:242px;border-radius:20px;gap:12px;box-shadow:0 5px 12px #080f1244}
+.paper .type{background:none;color:var(--tone);padding:0;text-transform:none;font-size:14px}
+.paper b{font-size:21px;line-height:1.15;hyphens:auto}.paper .desc,.paper .strength{color:#b4c3c6}
+.paper .state{color:#e8eeee;border:1px solid #526065;border-radius:30px;background:#1f272c;padding:10px}
+.paper.eligible{border-color:var(--gold);outline:0}.paper.eligible .state{background:var(--gold);color:#09221e}
+.paper.opened .state{color:#8fe7ba}.paper>*{z-index:1}.paper .watermark{position:absolute;bottom:-50px;right:-18px;color:var(--tone);font-size:140px;opacity:.1;z-index:0;pointer-events:none}
+@media(max-width:850px){.grid.lounge{grid-template-columns:1fr 1fr}.lounge .team{grid-template-columns:1fr}.story{gap:14px;padding:14px}.deck,.playing .deck{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.paper,.paper:hover:enabled{padding:10px;border-radius:14px}.paper b{font-size:17px}.paper .type{font-size:12px}}
+@media(max-width:699px){.story{display:block}.story .scene{max-width:270px;margin:0 auto 15px}.facts{font-size:14px}.lounge .team{grid-template-columns:repeat(2,minmax(0,1fr))}.lounge .vacant{display:none}.lounge .team>.primary{grid-row:auto}.lounge .player{padding:8px}.console .row{flex-wrap:wrap}.console section{padding:0}.console nav button{font-size:12px;padding:4px}.playing .deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 0 14px;gap:14px}.deck .paper{flex:0 0 min(80%,255px);scroll-snap-align:start;padding:17px;min-height:270px}.deck .paper b{font-size:22px}.paper .desc{font-size:14px}.grid.playing>.panel{overflow:hidden}.landing form{display:grid}.controls.brief{width:auto}}
+
+@media(max-width:699px){.finds{margin:4px 0;padding:0}.finds summary{padding:5px}.deck .paper{min-height:218px;padding:13px;gap:8px}.playing .deck{margin:6px 0}.ability{margin:0;min-height:38px}.phase{margin:2px 0}.deck .paper b{font-size:20px}.deck .paper .desc{font-size:13px}}
+.paper .watermark{bottom:22px;right:-8px;font-size:110px;line-height:1;opacity:.14}.console .panel>form{margin-bottom:20px}.console nav{flex-wrap:wrap}

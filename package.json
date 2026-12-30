@@ -1,0 +1,1 @@
+{"private":true,"scripts":{"build":"tsc","dev":"node dev.cjs","test":"node --test test.cjs"},"devDependencies":{"jsqr":"1.4.0","ws":"8.22.0","typescript":"5.9.3","playwright-core":"1.58.2"}}
