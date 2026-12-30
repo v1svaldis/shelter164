@@ -1,0 +1,15 @@
+node_modules/
+*.xapk
+*.db*
+*.sqlite*
+data/
+.env
+.check/
+*.exe
+.env.*
+!.env.example
+*.pem
+*.key
+*.apk
+*.log
+*.dump
