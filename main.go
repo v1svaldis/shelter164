@@ -155,8 +155,8 @@ func main(){
  w.Header().Set("Content-Type","text/javascript; charset=utf-8")
  w.Header().Set("Cache-Control","no-cache")
  var updates=map[string][]string{}
- rows,e:=db.Query("SELECT pack,data FROM catalog164 WHERE section='apocalypseNames'")
- if e==nil{defer rows.Close();for rows.Next(){var pack,raw string;var cards []struct{A string};if rows.Scan(&pack,&raw)==nil&&json.Unmarshal([]byte(raw),&cards)==nil{for _,c:=range cards{updates[pack]=append(updates[pack],c.A)}}}}
+ rows,e:=db.Query("SELECT pack,data FROM catalog164 WHERE section IN ('apocalypseNames','disasters') ORDER BY section")
+ if e==nil{defer rows.Close();for rows.Next(){var pack,raw string;var cards []struct{A string};if rows.Scan(&pack,&raw)==nil&&json.Unmarshal([]byte(raw),&cards)==nil{updates[pack]=nil;for _,c:=range cards{updates[pack]=append(updates[pack],c.A)}}}}
  original,_:=files.ReadFile("web/scenarios.js")
  w.Write(original);w.Write([]byte(";Object.assign(window.scenarios,"));data,_:=json.Marshal(updates);w.Write(data);w.Write([]byte(");"))
  })

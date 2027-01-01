@@ -85,7 +85,7 @@ func account(w http.ResponseWriter,r *http.Request){
  reply:=func(v any){json.NewEncoder(w).Encode(v)}
  fail:=func(s string){reply(map[string]string{"error":s})}
  token:=cookieID(r)
- var a struct{Op,Login,Password,Nick,Website,AdminKey,Code,Photo,Pack,Section,Text,Old,Mode string;Avatar,Index int}
+ var a struct{Op,Login,Password,Nick,Website,AdminKey,Code,Photo,Pack,Section,Text,Old,Mode,Story,Shelter string;Avatar,Index,Inside,Outside,Revision int}
  if r.Method!="POST"||!upgrader.CheckOrigin(r)||r.Header.Get("Content-Type")!="application/json"||json.NewDecoder(http.MaxBytesReader(w,r.Body,98304)).Decode(&a)!=nil||a.Website!=""{fail("Неверный запрос");return}
  a.Login=strings.ToLower(strings.TrimSpace(a.Login));a.Nick=strings.TrimSpace(a.Nick)
  if a.Op=="register"||a.Op=="profile"{
@@ -124,8 +124,19 @@ func account(w http.ResponseWriter,r *http.Request){
  raw:=catalog(a.Pack,a.Section,"")
  if raw==""{fail("Нет такой категории");return}
  if a.Op=="cardEdit"{
+ if a.Section=="apocalypseNames"||a.Section=="apocalypseDescriptions"{fail("Откройте раздел «Катастрофы»");return}
  var items []map[string]any
  if json.Unmarshal([]byte(raw),&items)!=nil||strings.TrimSpace(a.Text)==""||utf8.RuneCountInString(a.Text)>4000||a.Index < -1||a.Index>=len(items)||(a.Mode!="all"&&a.Mode!="anti"&&a.Mode!="classic"){fail("Проверьте данные карточки");return}
+ if a.Section=="disasters"{
+  if a.Index<0||strings.TrimSpace(a.Story)==""||utf8.RuneCountInString(a.Story)>4000||utf8.RuneCountInString(a.Shelter)>500||a.Inside<0||a.Inside>2||a.Outside<0||a.Outside>2{fail("Проверьте описание и навыки");return}
+  item:=items[a.Index]
+  if item["revision"]!=float64(a.Revision){fail("Катастрофа уже изменена. Обновите список");return}
+  item["revision"]=a.Revision+1
+  item["story"]=strings.TrimSpace(a.Story)
+  item["shelter"]=strings.TrimSpace(a.Shelter)
+  item["inside"]=a.Inside
+  item["outside"]=a.Outside
+ }
  if a.Index<0{a.Index=len(items);items=append(items,map[string]any{"b":0})}else if items[a.Index]["a"]!=a.Old{fail("Запись изменилась. Обновите список");return}
  items[a.Index]["a"]=strings.TrimSpace(a.Text);items[a.Index]["mode"]=a.Mode
  supported:=false

@@ -45,7 +45,11 @@ async function auth(req,res,catalog,rooms,wss){
  if(['userEdit','users'].includes(a.op))return send({accounts:[...accounts.values()].map(({nick,login,avatar,photo,admin,banned,games,wins})=>({nick,login,avatar,photo,admin,banned,games,wins}))})
  if(['cards','cardEdit'].includes(a.op)){
  const items=JSON.parse(catalog(a.pack,a.section,''))
- if(a.op==='cardEdit'){let i=a.index<0?items.length:a.index;items[i]={...items[i],a:a.text,mode:a.mode};catalog(a.pack,a.section,JSON.stringify(items))}
+ if(a.op==='cardEdit'){let i=a.index<0?items.length:a.index;if(a.section==='disasters'){
+ if(i<0||!items[i]||items[i].revision!==a.revision||!a.story.trim())throw Error()
+ Object.assign(items[i],{inside:a.inside,outside:a.outside,shelter:a.shelter,story:a.story,revision:a.revision+1})
+ }
+ items[i]={...items[i],a:a.text,mode:a.mode};catalog(a.pack,a.section,JSON.stringify(items))}
  return send({items})}
  }
  send({history:u?.history||[],profile:u?profile:null,lan:process.env.LAN_IP||''})

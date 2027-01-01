@@ -15,7 +15,7 @@ function qr(text) {
                 ctx.fillRect((j + 4) * 8, (i + 4) * 8, 8, 8);
     return c.toDataURL();
 }
-const dictionary = { jobs: 'Профессии', sexAge: 'Биология', sexAgeGenders: 'Варианты пола', healths: 'Здоровье', hobbies: 'Увлечения', phobias: 'Фобии', personalities: 'Характеры', backstories: 'Факты', informations: 'Знания', baggages: 'Багаж', actionCards: 'Тексты способностей', eventCards: 'События', apocalypseNames: 'Названия катастроф', apocalypseDescriptions: 'Описания катастроф', bunkerNames: 'Названия убежищ', bunkerTimesInBunker: 'Срок проживания', bunkerSquares: 'Площадь', bunkerLocations: 'Расположение', bunkerStates: 'Состояние', bunkerDescriptions1: 'Особенности', bunkerDescriptions2: 'История постройки', bunkerFoods: 'Продукты', bunkerBonusResources: 'Ресурсы', bunkerRoomNames: 'Помещения', bunkerRoomStates: 'Состояние помещений', endings: 'Варианты концовок' };
+const dictionary = { jobs: 'Профессии', sexAge: 'Биология', sexAgeGenders: 'Варианты пола', healths: 'Здоровье', hobbies: 'Увлечения', phobias: 'Фобии', personalities: 'Характеры', backstories: 'Факты', informations: 'Знания', baggages: 'Багаж', actionCards: 'Тексты способностей', eventCards: 'События', bunkerNames: 'Названия убежищ', bunkerTimesInBunker: 'Срок проживания', bunkerSquares: 'Площадь', bunkerLocations: 'Расположение', bunkerStates: 'Состояние', bunkerDescriptions1: 'Особенности', bunkerDescriptions2: 'История постройки', bunkerFoods: 'Продукты', bunkerBonusResources: 'Ресурсы', bunkerRoomNames: 'Помещения', bunkerRoomStates: 'Состояние помещений', endings: 'Варианты концовок' };
 const sets = { vanilla: 'Базовый', premium: 'Расширенный', halloween: 'Хэллоуин', cyberpunk: 'Киберпанк', anime: 'Аниме', deepspace: 'Космос', siege: 'Осада', stoneage: 'Каменный век', western: 'Вестерн', wizardry: 'Магия', local: 'Сектор 164' };
 const query = new URLSearchParams(location.search);
 let key = localStorage.s164key;
@@ -25,10 +25,10 @@ if (!key) {
 }
 let socket;
 const app = Vue.createApp({
-    data: () => ({ dictionary, screen: location.hash === '#rules' ? 'rules' : location.hash === '#create' ? 'create' : query.has('room') || location.hash === '#join' ? 'join' : 'home', photo: '', users: [], items: [], filter: 'all', edit: null, userEdit: null, page: 0, phases: { lobby: 'Сбор команды', setup: 'Подготовка', brief: 'Карта убежища', turn: 'Ход', talk: 'Обсуждение', vote: 'Голосование', last: 'Последний шанс', end: 'Завершена' }, g: null, now: Date.now() / 1000, online: false, nick: localStorage.s164nick || '', code: query.get('room') || '', join: query.has('room') || location.hash === '#join', anti: true, world: 0, sets, scenarios: window.scenarios, pack: 'vanilla', scenario: -1, alerts: [], history: [], adminPage: location.hash === '#admin', adminTab: 'Комнаты', ai: { Enabled: false, Endpoint: '', Model: '', Key: '', Prompt: '' }, aiBusy: false, hasKey: false, status: '', intro: false, item: 0, adminKey: '', admin: null, section: 'jobs', catalog: 'vanilla', search: '', target: 0, other: 1, slot: 0, level: 50, showVotes: false, tab: 'team', notice: '', faces, modal: '', error: '', profile: null, login: '', password: '', website: '', avatar: 0, lan: '', cardIndex: 0, cardOwner: 0, saving: false, busy: false, decision: null, roomFilter: "live", roomQuery: "", adult: !!localStorage.s164adult }),
+    data: () => ({ elya: true, priorities: ['Техника', 'Медицина', 'Разведка'], dictionary, screen: location.hash === '#rules' ? 'rules' : location.hash === '#create' ? 'create' : query.has('room') || location.hash === '#join' ? 'join' : 'home', photo: '', users: [], items: [], filter: 'all', edit: null, userEdit: null, page: 0, phases: { lobby: 'Сбор команды', setup: 'Подготовка', brief: 'Карта убежища', turn: 'Ход', preVote: 'Перед голосованием', talk: 'Обсуждение', vote: 'Голосование', last: 'Последний шанс', end: 'Завершена' }, g: null, now: Date.now() / 1000, online: false, nick: localStorage.s164nick || '', code: query.get('room') || '', join: query.has('room') || location.hash === '#join', anti: true, world: 0, sets, scenarios: window.scenarios, pack: 'vanilla', scenario: -1, alerts: [], history: [], adminPage: location.hash === '#admin', adminTab: 'Комнаты', ai: { Enabled: false, Endpoint: '', Model: '', Key: '', Prompt: '' }, aiBusy: false, hasKey: false, status: '', intro: false, item: 0, adminKey: '', admin: null, section: 'jobs', catalog: 'vanilla', search: '', target: 0, other: 1, slot: 0, level: 50, showVotes: false, tab: 'team', notice: '', faces, modal: '', error: '', profile: null, login: '', password: '', website: '', avatar: 0, lan: '', cardIndex: 0, cardOwner: 0, saving: false, busy: false, decision: null, roomFilter: "live", roomQuery: "", adult: !!localStorage.s164adult }),
     computed: {
         modeCard() { return ['jobs', 'hobbies', 'baggages', 'healths', 'backstories', 'phobias', 'personalities', 'sexAge', 'informations'].includes(this.section); },
-        filtered() { return this.items.map((c, index) => ({ ...c, index })).filter(c => c.a.toLowerCase().includes(this.search.toLowerCase()) && (this.filter === 'all' || !c.mode || c.mode === 'all' || c.mode === this.filter)); },
+        filtered() { return this.items.map((c, index) => ({ ...c, index })).filter(c => (c.a + ' ' + (c.story || '')).toLowerCase().includes(this.search.toLowerCase()) && (this.filter === 'all' || !c.mode || c.mode === 'all' || c.mode === this.filter)); },
         rooms() {
             const q = this.roomQuery.trim().toLowerCase();
             return this.admin.rooms.filter(r => (this.roomFilter === 'all' || (this.roomFilter === 'live' ? r.phase !== 'end' : r.phase === 'end')) && [r.code, ...r.members.map(m => m.name + ' ' + (m.login || ''))].join(' ').toLowerCase().includes(q));
@@ -51,6 +51,7 @@ const app = Vue.createApp({
                 case 'lobby': return this.host ? 'Пригласите друзей и дождитесь готовности всех гостей.' : 'Нажмите «Я готов» и дождитесь раздачи.';
                 case 'setup': return this.host ? 'Изучите предысторию и свои карты перед первым раундом.' : 'Изучите свои карты. О начале раунда объявит ведущий.';
                 case 'turn': return g.turn === g.me ? (g.round === 1 ? 'Ваш ход. Нажмите на профессию и подтвердите раскрытие.' : 'Ваш ход. Выберите одну закрытую карту.') : 'Сейчас ходит ' + g.players[g.turn].name + '. Можно изучить карты.';
+                case 'preVote': return 'Голосование скоро откроется.';
                 case 'talk': return 'Обсудите открытые карты и условия выживания.';
                 case 'brief': return 'Карта убежища открыта. Раунд начнётся по таймеру или по команде ведущего.';
                 case 'last': return 'Последние 30 секунд для способностей обеих групп.';
@@ -75,8 +76,8 @@ const app = Vue.createApp({
         host() { return this.g.me === (this.g.leader || 0); },
         me() { return this.g.players[this.g.me]; },
         timer() { let t = this.g.paused || Math.max(0, Math.ceil(this.g.ends - this.now)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); },
-        phase() { return ({ lobby: 'Сбор команды', setup: 'Подготовка', brief: 'Карта убежища №' + this.g.round, turn: 'Ход • ' + this.g.players[this.g.turn]?.name, talk: 'Обсуждение', vote: 'Голосование', last: 'Последний шанс', end: 'Итоги партии' })[this.g.phase]; },
-        active() { return ['turn', 'talk', 'vote', 'last', 'brief'].includes(this.g.phase); }
+        phase() { return ({ lobby: 'Сбор команды', setup: 'Подготовка', brief: 'Карта убежища №' + this.g.round, turn: 'Ход • ' + this.g.players[this.g.turn]?.name, preVote: 'Перед голосованием', talk: 'Обсуждение', vote: 'Голосование', last: 'Последний шанс', end: 'Итоги партии' })[this.g.phase]; },
+        active() { return ['turn', 'talk', 'vote', 'last', 'brief', 'preVote'].includes(this.g.phase); }
     },
     methods: {
         go(screen) {
@@ -108,16 +109,20 @@ const app = Vue.createApp({
         async manage(op, data = {}) {
             this.error = '';
             this.saving = true;
+            const disaster = this.adminTab === 'Катастрофы';
             try {
-                const reply = await (await fetch('/account', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ login: '', nick: '', op, pack: this.catalog, section: this.section, ...data }) })).json();
+                const reply = await (await fetch('/account', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ login: '', nick: '', op, pack: this.catalog, section: disaster ? 'disasters' : this.section, ...data }) })).json();
                 if (reply.error) {
                     this.error = reply.error;
                     return;
                 }
                 if (reply.accounts)
                     this.users = reply.accounts;
-                if (reply.items)
+                if (reply.items) {
                     this.items = reply.items;
+                    if (disaster)
+                        this.scenarios[this.catalog] = reply.items.map(c => c.a);
+                }
                 if (op === 'userEdit' || op === 'cardEdit') {
                     this.flash('Сохранено');
                     this.userEdit = null;
@@ -133,13 +138,24 @@ const app = Vue.createApp({
                 this.saving = false;
             }
         },
+        editDisaster(c) {
+            this.edit = { ...c, old: c.a };
+            Vue.nextTick(() => window.scrollTo(0, 0));
+        },
         adminSection(tab) {
+            if (this.saving)
+                return;
             this.adminTab = tab;
             this.userEdit = null;
             this.edit = null;
             this.page = 0;
             this.search = '';
             this.error = '';
+            if (tab === 'Катастрофы') {
+                this.items = [];
+                this.filter = 'all';
+                this.manage('cards');
+            }
             if (tab === 'Пользователи')
                 this.manage('users');
             if (tab === 'Карточки') {
@@ -373,7 +389,7 @@ const app = Vue.createApp({
             localStorage.s164nick = this.nick;
             localStorage.s164adult = '1';
             this.busy = true;
-            this.send(this.join ? 'join' : 'create', { name: this.nick, anti: this.anti, world: this.world, pack: this.pack, scenario: this.scenario, level: this.level, public: this.showVotes });
+            this.send(this.join ? 'join' : 'create', { name: this.nick, anti: this.anti, world: this.world, pack: this.pack, scenario: this.scenario, level: this.level, elya: this.elya, public: this.showVotes });
         },
         async copy(text) { try {
             await navigator.clipboard.writeText(text);

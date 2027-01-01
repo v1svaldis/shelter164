@@ -38,8 +38,8 @@ function check(ok,msg='Действие недоступно'){if(!ok)throw Erro
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function member(name,key,avatar,photo){name=String(name||'').trim();check(name&&name.length<=22,'Ник от 1 до 22 символов');return {name,key,photo:typeof photo==='string'&&/^[a-f0-9]{64}$/.test(photo)?photo:'',avatar:Number.isInteger(avatar)&&avatar>=0&&avatar<16?avatar:0,cards:[],out:0,vote:-1,ready:false}}
 function create(code,key,a){
- let w=worlds[a.world===1?1:0]
- const g={code,pack:typeof a.pack==='string'?a.pack:'local',scenario:a.scenario,players:[member(a.name,key,a.avatar,a.photo)],phase:'lobby',turn:-1,round:0,ends:0,paused:0,anti:!!a.anti,public:!!a.public,level:[0,25,50,75,100].includes(a.level)?a.level:50,world:w,log:[],seats:0}
+ let w=worldFor(localSet,a.world===1?1:0,'')
+ const g={code,pack:typeof a.pack==='string'?a.pack:'local',scenario:a.scenario,elya:a.elya===true,players:[member(a.name,key,a.avatar,a.photo)],phase:'lobby',turn:-1,round:0,ends:0,paused:0,anti:!!a.anti,public:!!a.public,level:[0,25,50,75,100].includes(a.level)?a.level:50,world:w,log:[],seats:0}
  if(apk(g)){contents(g);g.slots=[0,1,2,3,4,5,6,7,8];g.labels=g.slots.map(i=>labels[i])}
  return g
 }
@@ -137,11 +137,15 @@ function progress(g,now){
  let due=Math.ceil((g.players.length-g.seats)*(g.round-1)/4)
  if(g.players.length-count<due){
  for(let p of g.players)p.vote=-1
- stage(g,'vote',now,60)
+ if(g.elya){
+  g.voteLine=pick(['Кикнем Элю нахуй!!','Эля, иди нахуй!'])
+  stage(g,'preVote',now,4)
+ }else stage(g,'vote',now,60)
  }else if(g.round===5){stage(g,'last',now,30)}
  else {g.round++;briefing(g,now)}
 }
 function advance(g,now,index){
+ if(g.phase==='preVote'){delete g.voteLine;stage(g,'vote',now,60);return}
  if(g.phase==='brief'){nextTurn(g,now);return}
  if(g.phase==='last'){stage(g,'end',now,0);settle(g);g.log.unshift('Конец игры');return}
  if(g.phase==='turn'){
@@ -166,11 +170,21 @@ function change(g,key,a,now){
  g.players.push(q);return
  }
  check(p,'Нет доступа')
+ if(a.op==='elya'){
+  check(host&&g.phase!=='end'&&typeof a.enabled==='boolean')
+  g.elya=a.enabled
+  if(!g.elya&&g.phase==='preVote'){
+   const paused=g.paused
+   advance(g,now)
+   if(paused){g.paused=60;g.ends=0}
+  }
+  return
+ }
  if(a.op==='ability'){playAbility(g,p,a);return}
  if(a.op==='ready'){check(g.phase==='lobby');p.ready=!p.ready;return}
  if(a.op==='pack'){
  check(host&&g.phase==='lobby'&&(a.pack==='local'||apk(a))&&typeof a.pack==='string')
- let fresh=create(g.code,p.key,{...a,name:p.name,anti:g.anti,public:g.public,level:g.level})
+ let fresh=create(g.code,p.key,{...a,name:p.name,elya:g.elya,anti:g.anti,public:g.public,level:g.level})
  fresh.players=g.players;fresh.log=g.log
  for(const q of g.players)q.ready=false
  for(const k of Object.keys(g))delete g[k]
@@ -216,11 +230,20 @@ const abilities=[
  {name:'Рокировка',text:'Поменяйте местами одну открытую характеристику любых двух разных игроков. Категория должна быть открыта у обоих.'}
 ]
 function apk(g){return typeof packs!=='undefined'&&Object.prototype.hasOwnProperty.call(packs,g.pack)?packs[g.pack]:null}
+function disaster(d,i){
+ if(d.disasters)return d.disasters[i]
+ const w=d===localSet?worlds[i]:[d.apocalypseNames[i],d.apocalypseDescriptions[i],'',i%3,(i+2)%3]
+ return {a:w[0],story:w[1],shelter:w[2],inside:w[3],outside:w[4],revision:0}
+}
+function worldFor(d,i,fallback){
+ const c=disaster(d,i)
+ return [c.a,c.story,c.shelter||fallback,c.inside,c.outside]
+}
 function contents(g){
  const d=apk(g)
  if(!d)return
  const i=Number.isInteger(g.scenario)&&d.apocalypseNames[g.scenario]?g.scenario:Math.floor(Math.random()*d.apocalypseNames.length)
- g.world=[d.apocalypseNames[i],d.apocalypseDescriptions[i],pick(d.bunkerNames)+' · '+pick(d.bunkerLocations)+' · '+pick(d.bunkerTimesInBunker),i%3,(i+2)%3]
+ g.world=worldFor(d,i,pick(d.bunkerNames)+' · '+pick(d.bunkerLocations)+' · '+pick(d.bunkerTimesInBunker))
  g.food=pick(d.bunkerFoods);g.bonus=pick(d.bunkerBonusResources)
  g.shelter=[pick(d.bunkerStates),pick(d.bunkerSquares),pick(d.bunkerDescriptions1),pick(d.bunkerDescriptions2),pick(d.bunkerRoomNames)+' — '+pick(d.bunkerRoomStates)].join(' · ')
 }
@@ -270,6 +293,10 @@ const localSet={}
 decks.forEach((list,i)=>{localSet[types[i]]=list.map(a=>({a})).concat(odd[i].map(a=>({a,odd:true})))})
 function catalog(pack,section,update){
  const d=pack==='local'?localSet:apk({pack})
+ if(d&&section==='disasters'){
+  if(update)d.disasters=JSON.parse(update)
+  return JSON.stringify((d===localSet?worlds:d.apocalypseNames).map((_,i)=>disaster(d,i)))
+ }
  if(!d||!Object.prototype.hasOwnProperty.call(d,section)||!Array.isArray(d[section]))return ''
  if(update){
  const items=JSON.parse(update)

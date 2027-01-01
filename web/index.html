@@ -10,7 +10,7 @@
 <div v-if="notice" class="toast" role="status">{{notice}}</div>
 <section class="console" v-if="adminPage"><div class="row"><h2>Администрирование</h2><button @click="panel(false)">← В игру</button></div><p v-if="!profile">Сначала войдите в аккаунт на главной странице.</p><div v-else class="panel">
 <form v-if="!profile.admin" @submit.prevent="loadAdmin()"><h3>Привязать права администратора</h3><p>Введите ключ один раз. В дальнейшем используйте обычный вход.</p><input type="password" placeholder="Ключ администратора" autocomplete="off" v-model="adminKey" required><button>Привязать аккаунт</button></form>
-<p v-if="error">{{error}}</p><template v-if="admin"><nav><button v-for="id in ['Комнаты','Пользователи','Карточки','ИИ финал']" :class="{selected:id===adminTab}" @click="adminSection(id)">{{id}}</button></nav>
+<p v-if="error">{{error}}</p><template v-if="admin"><nav><button v-for="id in ['Комнаты','Пользователи','Карточки','Катастрофы','ИИ финал']" :class="{selected:id===adminTab}" @click="adminSection(id)">{{id}}</button></nav>
 <section v-if="adminTab==='ИИ финал'"><h3>ИИ финал</h3><div class="row"><button @click="deepseek">Настроить DeepSeek</button><a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">Получить ключ</a></div>
 <p>Совместимый с OpenAI Chat Completions API. После включения сервис получит условия катастрофы, открытые карты и оценки групп без ников. Результат рассчитывает сервер.</p>
 <form @submit.prevent="api('save')">
@@ -33,6 +33,22 @@
 <div class="row"><button type="button" @click="userEdit=null">Отмена</button><button class="primary" :disabled="saving">Сохранить</button></div></form>
 <div v-else class="record" v-for="u in visibleUsers"><b>{{u.nick}}</b><span>{{u.login}} · {{u.admin?'Администратор':'Игрок'}} · Победы {{u.wins}} / {{u.games}}</span><div class="userActions"><button @click="userEdit={...u}">Изменить</button><button v-if="!u.admin" :class="{danger:!u.banned}" @click="block(u)">{{u.banned?'Снять бан':'Заблокировать'}}</button></div></div>
 </section>
+<section class="disasters" v-if="adminTab==='Катастрофы'">
+<h3>Катастрофы</h3>
+<label>Набор<select v-model="catalog" :disabled="saving||!!edit" @change="adminSection(adminTab)"><option v-for="(name,id) in sets" :value="id">{{name}}</option></select></label>
+<form v-if="edit" @submit.prevent="manage('cardEdit',{...edit,text:edit.a,mode:'all'})">
+<label>Название<input required maxlength="4000" v-model.trim="edit.a"></label>
+<label>Предыстория<textarea required rows="8" maxlength="4000" v-model.trim="edit.story"></textarea></label>
+<label>Убежище и срок проживания<input maxlength="500" v-model.trim="edit.shelter" placeholder="Случайный вариант из набора"></label>
+<div class="priority"><label v-for="(name,k) in {inside:'Приоритет внутри',outside:'Приоритет снаружи'}">{{name}}<select v-model.number="edit[k]"><option v-for="(skill,i) in priorities" :value="i">{{skill}}</option></select></label></div>
+<small>Изменения увидят игроки в новых комнатах. Уже начатые партии сохранят прежние условия.</small>
+<div class="row"><button type="button" :disabled="saving" @click="edit=null">Отмена</button><button class="primary" :disabled="saving">Сохранить</button></div>
+</form>
+<template v-else>
+<input type="search" v-model="search" placeholder="Поиск по названию и описанию">
+<small>{{saving?'Загрузка…':'Найдено: '+filtered.length}}</small>
+<article v-for="c in filtered" :key="c.index"><div><b>{{c.a}}</b><p>{{c.story}}</p></div><button @click="editDisaster(c)">Изменить</button></article>
+</template></section>
 <section v-if="adminTab==='Карточки'">
 <div class="filters"><label>Набор<select v-model="catalog" :disabled="saving" @change="adminSection(adminTab)"><option v-for="(name,id) in sets" :value="id">{{name}}</option></select></label>
 <label>Категория<select v-model="section" :disabled="saving" @change="filter='all';adminSection(adminTab)"><option v-for="(name,id) in dictionary" :value="id" :disabled="catalog==='local'&&!['jobs','hobbies','baggages','healths','backstories'].includes(id)">{{name}}</option></select></label>
@@ -64,9 +80,10 @@
 <b>Набор карт</b>
 <div class="packGrid"><button type="button" class="pack" v-for="(label,id,n) in sets" :class="{chosen:(g?.pack||pack)===id}" @click="pickPack(id)" :disabled="g&&!host"><b>{{label}}</b><small>{{scenarios[id]?.length||2}} катастроф · {{id==='local'?5:9}} характеристик</small><span class="scene" :style="art(n)"></span><span>{{(g?.pack||pack)===id?'✓ Выбрано':'Выбрать'}}</span></button></div>
 <b>Катастрофа</b>
-<div class="tiles" v-if="pack==='local'"><button type="button" v-for="(title,i) in ['Красный прилив','Полярная ночь']" @click="world=i" :class="{selected:world===i}">{{title}}</button></div>
+<div class="tiles" v-if="pack==='local'"><button type="button" v-for="(title,i) in scenarios.local||['Красный прилив','Полярная ночь']" @click="world=i" :class="{selected:world===i}">{{title}}</button></div>
 <button v-else type="button" @click="show('scenario')">{{scenarios[pack][scenario]||'🎲 Случайная'}}　→</button>
 <label v-if="pack==='local'">Абсурдность · {{level}}% — {{['Серьёзный','Смешанный','Весёлый','Безумие','Полный пиздец'][level/25]}}<input v-model.number="level" type="range" min="0" max="100" step="25"></label>
+<label class="elya"><input type="checkbox" role="switch" v-model="elya">Шутки про Элю перед голосованием · 18+</label>
 <label class="check"><input type="checkbox" v-model="showVotes">Показать голоса после подсчёта</label>
 </template>
 <label class="check"><input type="checkbox" required v-model="adult">Мне есть 18 лет</label>
@@ -75,6 +92,7 @@
 <template v-else>
 <div class="row"><small>{{g.anti?'Антибункер':'Классика'}}　/　{{g.round?'Раунд '+g.round+' из 5':'До старта'}}</small><button @click="invite">Код {{g.code}} · QR</button></div>
 <div class="row phase"><h2>{{phase}}</h2><strong v-if="active">{{g.paused?'Пауза ':''}}{{timer}}</strong></div>
+<label v-if="host&&g.phase!=='end'" class="elya"><input type="checkbox" role="switch" :checked="!!g.elya" @change="send('elya',{enabled:$event.target.checked})">Шутки про Элю</label>
 <div class="hint" :class="{pulse:g.turn===g.me&&!g.paused}">{{hint}}</div>
 <section class="story panel" v-if="intro"><div class="scene" :style="art(Object.keys(sets).indexOf(g.pack))"></div><div><small>ПРЕДЫСТОРИЯ · {{sets[g.pack]}}</small><h2>{{g.world[0]}}</h2><p>{{g.world[1]}}</p><p>{{g.anti?'В убежище опасно показывать свои сильные стороны. Отбор специалистов уже начался.':'У двери собралась группа выживших. Защитите своё место в убежище.'}}</p><div class="facts"><div>Мест внутри<b>{{Math.max(2,Math.floor(g.players.length/2))}} из {{g.players.length}}</b></div><div>Убежище<b>{{g.world[2]}}</b></div></div><button class="primary" @click="intro=false">Изучить карты →</button></div></section>
 <section v-else-if="g.phase==='brief'" class="story panel"><div class="scene" :style="art(g.supplies[g.round-1][0])"></div><div><small>{{g.supplies[g.round-1][4]||'Находка'}} · {{g.round}} / 5</small><h2>{{g.supplies[g.round-1][1]}}</h2><small>{{g.supplies[g.round-1][5]}}</small><p><b v-if="g.supplies[g.round-1][3]">{{g.supplies[g.round-1][3]}} · </b> {{g.supplies[g.round-1][2]}}</p><button v-if="host" class="primary" @click="send('next')">Начать раунд {{g.round}}</button><p v-else>Ожидание ведущего · {{timer}}</p></div></section>
@@ -127,7 +145,7 @@
 </div>
 </template><div v-if="active" class="controls" :class="{brief:g.phase==='brief'}">
 <nav><button :class="{selected:tab==='me',pulse:g.turn===g.me}" @click="switchTab('me')">Мои карты</button><button :class="{selected:tab==='team'}" @click="switchTab('team')">Игроки</button></nav>
-<div class="row" v-if="host"><button @click="send('pause')">{{g.paused?'Продолжить':'Пауза'}}</button><button v-if="g.phase!=='brief'" :disabled="!!g.paused" @click="send('next')">{{g.phase==='vote'?'Подвести итог':g.phase==='turn'?'Автоход':g.phase==='last'?'К итогам':'Завершить обсуждение'}}</button></div></div>
+<div class="row" v-if="host"><button @click="send('pause')">{{g.paused?'Продолжить':'Пауза'}}</button><button v-if="g.phase!=='brief'&&g.phase!=='preVote'" :disabled="!!g.paused" @click="send('next')">{{g.phase==='vote'?'Подвести итог':g.phase==='turn'?'Автоход':g.phase==='last'?'К итогам':'Завершить обсуждение'}}</button></div></div>
 </template>
 <div v-if="modal" class="overlay" @click.self="modal=''" @keydown.esc="modal=''">
 <section class="panel dialog" role="dialog" aria-modal="true">
@@ -171,4 +189,4 @@
 <button v-if="modal==='profile'&&!g" type="button" @click="account('logout')">Выйти из аккаунта</button>
 <button v-if="modal!=='profile'" type="button" @click="show(modal==='login'?'register':'login')">{{modal==='login'?'Создать аккаунт':'Уже есть аккаунт'}}</button>
 </form>
-</section></div><div v-if="g&&(g.paused||alerts.length)" class="overlay alertLayer"><section role="alertdialog" class="panel dialog"><h3>{{g.paused?'⏸ Игра на паузе':'☢ Сводка станции'}}</h3><p>{{g.paused?'Ведущий остановил таймер. Карты и голосование заблокированы.':alerts[0]}}</p><button v-if="g.paused&&host" class="primary" @click="send('pause')">Продолжить игру</button><button v-if="!g.paused" class="primary" @click="alerts.shift()">Понятно</button></section></div><dialog class="decision" ref="question" @cancel.prevent="dismiss" aria-labelledby="decisionTitle"><template v-if="decision"><h3 id="decisionTitle">{{decision.title}}</h3><p>{{decision.body}}</p><div class="row"><button autofocus @click="dismiss">Отмена</button><button class="primary" @click="approve">{{decision.button}}</button></div></template></dialog></main></body></html>
+</section></div><div v-if="g?.phase==='preVote'&&!g.paused" class="overlay voteIntro"><section role="alertdialog" aria-labelledby="elyaTitle" class="panel dialog"><small>📢 Перед голосованием</small><h2 id="elyaTitle">{{g.voteLine}}</h2><p>Голосование начнётся через {{timer}}</p><button v-if="host" @click="send('next')">Начать голосование</button></section></div><div v-if="g&&(g.paused||alerts.length)" class="overlay alertLayer"><section role="alertdialog" class="panel dialog"><h3>{{g.paused?'⏸ Игра на паузе':'☢ Сводка станции'}}</h3><p>{{g.paused?'Ведущий остановил таймер. Карты и голосование заблокированы.':alerts[0]}}</p><button v-if="g.paused&&host" class="primary" @click="send('pause')">Продолжить игру</button><button v-if="!g.paused" class="primary" @click="alerts.shift()">Понятно</button></section></div><dialog class="decision" ref="question" @cancel.prevent="dismiss" aria-labelledby="decisionTitle"><template v-if="decision"><h3 id="decisionTitle">{{decision.title}}</h3><p>{{decision.body}}</p><div class="row"><button autofocus @click="dismiss">Отмена</button><button class="primary" @click="approve">{{decision.button}}</button></div></template></dialog></main></body></html>

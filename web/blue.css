@@ -78,3 +78,16 @@ header{height:auto;min-height:60px;margin-bottom:8px}.brand img{display:block;wi
 .decision::backdrop{background:#030913cd}
 .decision .primary{width:auto;min-height:46px}.decision p{margin:12px 0 22px}
 @media(max-width:699px){.home164 .fan{gap:4%}.fan>div:nth-child(-n+2),.fan>div:nth-last-child(-n+2){display:none}.fan>div{flex-basis:29%}.rooms .roomTools{grid-template-columns:1fr auto}.roomTools input{grid-column:1/-1}.roomTitle,.member{gap:7px}.userActions{grid-column:1/-1}.console .record{grid-template-columns:minmax(0,1fr)}.console .record .userActions button{grid-area:auto}.decision{padding:18px}}
+
+.elya{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer;margin:8px 0}
+.elya input[role=switch]{appearance:none;flex:none;width:44px;height:26px;min-height:0;border-radius:20px;padding:3px;border:1px solid #7691af;background:#233550;cursor:pointer;margin:0}
+.elya input:before{content:'';display:block;width:18px;height:18px;border-radius:50%;background:#fff}
+.elya input:checked{background:#1871bc}
+.elya input:checked:before{transform:translateX(18px)}
+.voteIntro{z-index:85;text-align:center}.voteIntro h2{color:#90caff;font-size:clamp(26px,5vw,40px);margin:18px 0}
+.disasters{min-width:0;display:grid;gap:12px}.disasters label,.disasters form{display:grid;gap:8px;min-width:0}
+.disasters input,.disasters select,.disasters textarea{width:100%;min-width:0;font:inherit}
+.disasters article{display:flex;align-items:center;border-top:1px solid #29405c;gap:12px;padding:14px 0;justify-content:space-between}
+.disasters article div{min-width:0;overflow-wrap:anywhere}.disasters article p{margin:4px 0;color:#abc0d9;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.disasters article button{flex:none}.priority{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+@media(max-width:520px){.disasters article{align-items:stretch;flex-direction:column}}

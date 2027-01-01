@@ -137,3 +137,33 @@ test('shelter events follow the scenario and rotate active participants',()=>{
  }
  }
 })
+
+test('host controls a synchronized pre-vote, including consecutive votes',()=>{
+ const state={phase:'talk',round:5,ends:120,players:['a','b','c','d','e'].map(key=>({key,name:key,out:0,vote:-1})),seats:2,log:[]}
+ const act=(g,op,key='a',args={},now=100)=>JSON.parse(run(JSON.stringify(g),key,JSON.stringify({op,...args}),now,'123456'))
+ assert.ok(act(state,'elya','b',{enabled:true}).error)
+ assert.equal(act(state,'next').phase,'vote')
+ const start=act(act(state,'elya','a',{enabled:true}),'next')
+ assert.equal(start.phase,'preVote')
+ assert.equal(start.ends,104)
+ assert.equal(act(start,'view','b').voteLine,act(start,'view','a').voteLine)
+ assert.ok(act(start,'vote','b',{id:1}).error)
+ const vote=act(start,'tick','',{},104)
+ assert.equal(vote.phase,'vote');assert.equal(vote.ends,164)
+ assert.equal(act(vote,'next').phase,'preVote')
+ assert.equal(act(act(vote,'elya','a',{enabled:false}),'next').phase,'vote')
+})
+test('editing disasters affects only new rooms, including the local pack',()=>{
+ const api=require('node:vm').runInNewContext(require('fs').readFileSync('engine.js','utf8')+';({run,catalog})',{packs:JSON.parse(JSON.stringify(require('./packs.json')))})
+ for(const pack of ['local',...Object.keys(require('./packs.json'))]){
+ const create=()=>JSON.parse(api.run('','a',JSON.stringify({op:'create',pack,scenario:0,name:'a'}),100,'123456'))
+ const room=create()
+ const items=JSON.parse(api.catalog(pack,'disasters',''))
+ assert.equal(items[0].a,room.world[0])
+ assert.equal(items[0].story,room.world[1])
+ Object.assign(items[0],{a:'Тест',story:'История',shelter:'Станция',inside:2,outside:1})
+ api.catalog(pack,'disasters',JSON.stringify(items))
+ assert.deepEqual(create().world,['Тест','История','Станция',2,1])
+ assert.notEqual(room.world[0],'Тест')
+ }
+})
